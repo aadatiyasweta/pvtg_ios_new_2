@@ -994,13 +994,13 @@ class CustomSlider: UISlider {
 }
 
 enum TIMEFORMAT:String {
-    case DAY = "MM-dd-YYYY"
+    case DAY = "MM-dd-yyyy"
     case TIME = "HH:mm"
-    case DATE  = "YYYY-MM-dd"
+    case DATE  = "yyyy-MM-dd"
     case DAYSTR = "dd"
     case MONTH = "MMM"
-    case YEAR = "YYYY"
-    case DATEINDIAN = "dd/MMM/YYYY"
+    case YEAR = "yyyy"
+    case DATEINDIAN = "dd/MMM/yyyy"
     case DateFormet = "dd-MM-yyyy"
     case currentDateFormate = "dd-MMMM-yy"
     case dateShow = "dd-MMM-yyyy"

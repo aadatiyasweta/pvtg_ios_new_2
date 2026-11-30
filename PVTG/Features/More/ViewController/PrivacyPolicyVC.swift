@@ -28,6 +28,8 @@ class PrivacyPolicyVC: BaseViewController,WKNavigationDelegate ,UIWebViewDelegat
     var webView = WKWebView()
     var url = ""
     var timeStr = ""
+    /// Time zone timeStr (booking_date) is in; nil uses the phone's time zone
+    var timeZoneId: String?
     var ammountSTr = ""
     var useridStr = ""
     var sessionId = ""
@@ -243,12 +245,15 @@ class PrivacyPolicyVC: BaseViewController,WKNavigationDelegate ,UIWebViewDelegat
                     }
                     let time = self.timeStr
                     //let ammount = self.ammountSTr
+                    // booking_date is in the booking's own time zone, so read it there and compare real moments,
+                    // otherwise the 2-hour late fee window is off when the phone is in another time zone
                     let fromattter1 = DateFormatter()
+                    fromattter1.locale = Locale(identifier: "en_US_POSIX")
                     fromattter1.dateFormat = "yyyy-MM-dd HH:mm"
-                    fromattter1.timeZone =  NSTimeZone(abbreviation: "GMT+0:00") as TimeZone?
-                    let endDate = fromattter1.date(from: time) ?? Date()
-                    let hours = getMinutesDifferenceFromTwoDates(start: getCurrentLocalDate(), end: endDate).hour ?? 0
-                    if hours < 2{
+                    fromattter1.timeZone = sessionTimeZone(self.timeZoneId)
+                    let sessionStart = fromattter1.date(from: String(time.prefix(16))) ?? Date()
+                    let isLateCancellation = sessionStart.timeIntervalSinceNow < 2 * 60 * 60
+                    if isLateCancellation{
                         if let id = SaveToDefaults().getUserId(){
                             let ammount = self.ammountSTr
                             if let n = NumberFormatter().number(from: ammount) {

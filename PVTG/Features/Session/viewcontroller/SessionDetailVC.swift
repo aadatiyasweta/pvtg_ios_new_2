@@ -117,7 +117,7 @@ class SessionDetailVC: BaseViewController, GMSMapViewDelegate {
     }()
     fileprivate let headerFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "MMM YYYY"
+        formatter.dateFormat = "MMM yyyy" // "YYYY" is the week-based year and shows Dec 2026 as 2027
         return formatter
     }()
     var selectedDate = ""
@@ -180,6 +180,11 @@ class SessionDetailVC: BaseViewController, GMSMapViewDelegate {
     //MARK: - LifeCycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Redraw times once the session location's time zone is known
+        NotificationCenter.default.addObserver(forName: .sessionTimeZoneResolved, object: nil, queue: .main) { [weak self] _ in
+            self?.updateBookingDateLabel()
+            self?.vwCollection?.reloadData()
+        }
         if SaveToDefaults().getAppLang() ?? "en" == "en"{
             rescheduleBtn.setTitle("Reschedule", for: .normal)
             completedBtn.setTitle("Completed", for: .normal)
@@ -451,6 +456,7 @@ class SessionDetailVC: BaseViewController, GMSMapViewDelegate {
                 vc.getChargeId = bookingPaymentId.hasPrefix("ch_") ? bookingPaymentId : getChargeId
                 vc.isComingCancelBooking = true
                 vc.timeStr = self.vm.model?.booking_date ?? ""
+                vc.timeZoneId = sessionTimeZone(fallback: self.vm.model?.currenttimezone)
                             
                             vc.sessionId = self.sessionId
                             vc.bookingId = self.bookingId
@@ -860,22 +866,16 @@ extension SessionDetailVC: UICollectionViewDataSource, UICollectionViewDelegate,
             let getFromtime = self.timeArr[indexPath.row].from_time ?? ""
             let getSchDateStr = self.timeArr[indexPath.row].schedule_date ?? ""
                 
-            var getTimeStr = ""
-            getTimeStr = getSchDateStr + " " + getFromtime
-                
-            let datee = Date()
+            let getTimeStr = getSchDateStr.prefix(10) + " " + getFromtime.prefix(5)
+
+            // The slot's time is in its own time zone, so read it there before comparing with now
             let formatterr = DateFormatter()
             formatterr.dateFormat =  "yyyy-MM-dd HH:mm"
-            formatterr.locale =  Locale(identifier: "en_US")
-            let curntTime = "\(formatterr.string(from: datee))"
-            
-              let firstDate = formatterr.date(from: curntTime)
-            let secondDate = formatterr.date(from: getTimeStr)
-            if(firstDate != nil && secondDate != nil)
+            formatterr.locale =  Locale(identifier: "en_US_POSIX")
+            formatterr.timeZone = TimeZone.fromSession(sessionTimeZone(fallback: self.timeArr[indexPath.row].currenttimezone))
+            if let slotStart = formatterr.date(from: String(getTimeStr))
             {
-                let diffSeconds = secondDate!.timeIntervalSinceReferenceDate - firstDate!.timeIntervalSinceReferenceDate
-                
-                print("diffSeconds",diffSeconds)
+                let diffSeconds = slotStart.timeIntervalSinceNow
                 if diffSeconds < 1 {
                       print("Time is shorter ")
                     self.timeArr[indexPath.row].is_avilable_time = "0"
@@ -900,7 +900,7 @@ extension SessionDetailVC: UICollectionViewDataSource, UICollectionViewDelegate,
                 
             }
            
-            cell.setData(data: self.timeArr[indexPath.row])
+            cell.setData(data: self.timeArr[indexPath.row], timeZoneId: sessionTimeZone(fallback: self.timeArr[indexPath.row].currenttimezone))
             return cell
         }
         else if collectionView == self.offeredCollView{
@@ -1393,6 +1393,32 @@ extension SessionDetailVC: GetResponse {
     }
     
     //MARK: - METHOD TO RELOAD DATA
+    /// Session times are local times at the session's location; read them in that time zone
+    func sessionTimeZone(fallback: String?) -> String? {
+        return sessionTimeZoneId(lat: self.vm.model?.latitude, long: self.vm.model?.longitude, fallback: fallback)
+    }
+
+    func updateBookingDateLabel() {
+        guard let data = self.vm.model else { return }
+        if data.booking_date ?? "" == ""{
+            self.bookingDateLbl.text = ""
+        }else{
+            let tz = sessionTimeZone(fallback: data.currenttimezone)
+            let getBookingToTimeStr = data.booking_to_time ?? ""
+            var dateToTimeStr = ""
+            
+            if(getBookingToTimeStr != ""){
+                // End time is in the session's time zone on the booking date; show it in the user's time
+                dateToTimeStr = sessionDateTimeInLocal(date: data.booking_date ?? "", time: getBookingToTimeStr, timeZoneId: tz, toFormat: "h:mm a") ?? getBookingToTimeStr
+            }
+            if data.session_booking_status == "3" {
+                self.bookingDateLbl.text = "Cancelled"
+            }else{
+                self.bookingDateLbl.text = "\(R.string.localizable.bookingdate()) \(bookingDateInLocal(data.booking_date ?? "", timeZoneId: tz, toFormat: "dd MMM yyyy hh:mm a"))" + "-" + dateToTimeStr
+            }
+        }
+    }
+
     func reloadData() {
         DispatchQueue.main.async {
 //            self.SetMap()
@@ -1484,22 +1510,7 @@ extension SessionDetailVC: GetResponse {
         }
         
         guard let data = self.vm.model, let lat1 = self.vm.model?.latitude, let lang1 = self.vm.model?.longitude else {return}
-        if data.booking_date ?? "" == ""{
-            self.bookingDateLbl.text = ""
-        }else{
-            let getBookingToTimeStr = data.booking_to_time ?? ""
-            var dateToTimeStr = ""
-            
-            if(getBookingToTimeStr != ""){
-                // End time is in the session's time zone on the booking date; show it in the user's time
-                dateToTimeStr = sessionDateTimeInLocal(date: data.booking_date ?? "", time: getBookingToTimeStr, timeZoneId: data.currenttimezone, toFormat: "h:mm a") ?? getBookingToTimeStr
-            }
-            if data.session_booking_status == "3" {
-                self.bookingDateLbl.text = "Cancelled"
-            }else{
-                self.bookingDateLbl.text = "\(R.string.localizable.bookingdate()) \(changeDateFormatForReminder(date: data.booking_date ?? "", fromFormat: "yyyy-MM-dd HH:mm", toFormat: "dd MMM yyyy hh:mm a", currentTimeZone: data.currenttimezone ?? ""))" + "-" + dateToTimeStr
-            }
-        }
+        updateBookingDateLabel()
         if data.bio == "" {
             self.lblAboutVendor.text = ""
             self.aboutViewBottomCons.constant = 0
@@ -1688,14 +1699,14 @@ extension SessionDetailVC {
             }else{
                 return
             }
-            self.vm.checkTicketAvailabilityApi(user_id: userid, session_id: id, latitude: "\(lat)", longitude: "\(lng)", ticket: self.lblTicketCount.text ?? "", booking_date: self.selectedDate, booking_from_time: "\(self.vm.timeArr?.result?[self.id].from_time ?? "0")", booking_to_time: "\(self.vm.timeArr?.result?[self.id].to_time ?? "0")", paid_amount: amt, schedule_time_id: "\(self.vm.timeArr?.result?[self.id].schedule_time_id ?? "0")", offeredTypeId: offeredTypeId, timeZoneId: self.vm.timeArr?.result?[self.id].currenttimezone)
+            self.vm.checkTicketAvailabilityApi(user_id: userid, session_id: id, latitude: "\(lat)", longitude: "\(lng)", ticket: self.lblTicketCount.text ?? "", booking_date: self.selectedDate, booking_from_time: "\(self.vm.timeArr?.result?[self.id].from_time ?? "0")", booking_to_time: "\(self.vm.timeArr?.result?[self.id].to_time ?? "0")", paid_amount: amt, schedule_time_id: "\(self.vm.timeArr?.result?[self.id].schedule_time_id ?? "0")", offeredTypeId: offeredTypeId, timeZoneId: sessionTimeZone(fallback: self.vm.timeArr?.result?[self.id].currenttimezone))
         }
     }
      
     //MARK: - Reschedule Api
     private func rescheduleBooking(){
         guard let userid = SaveToDefaults().getUserId() else {return}
-        self.vm.sessionRescheduleApi(user_id: userid, session_id: sessionId, booking_id: bookingId, booking_date: self.selectedDate, booking_from_time: "\(self.vm.timeArr?.result?[self.id].from_time ?? "0")", booking_to_time: "\(self.vm.timeArr?.result?[self.id].to_time ?? "0")", schedule_time_id: "\(self.vm.timeArr?.result?[self.id].schedule_time_id ?? "0")", rescheduleCount: rescheduleCountStr,session_time_minute : self.sessionTimeMinuteStr,selectedSessionSTr : self.selectedSession, timeZoneId: self.vm.timeArr?.result?[self.id].currenttimezone)
+        self.vm.sessionRescheduleApi(user_id: userid, session_id: sessionId, booking_id: bookingId, booking_date: self.selectedDate, booking_from_time: "\(self.vm.timeArr?.result?[self.id].from_time ?? "0")", booking_to_time: "\(self.vm.timeArr?.result?[self.id].to_time ?? "0")", schedule_time_id: "\(self.vm.timeArr?.result?[self.id].schedule_time_id ?? "0")", rescheduleCount: rescheduleCountStr,session_time_minute : self.sessionTimeMinuteStr,selectedSessionSTr : self.selectedSession, timeZoneId: sessionTimeZone(fallback: self.vm.timeArr?.result?[self.id].currenttimezone))
         self.vm.rescheduleSuccesClosure = {[weak self ] in
             DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(1), execute: {
                 self?.navigationController?.popViewController(animated: true)

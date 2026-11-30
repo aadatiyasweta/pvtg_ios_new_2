@@ -28,12 +28,12 @@ class SearchCell: UICollectionViewCell {
     }
     
     //MARK: - SET DATA
-    func setData(data: AllTimeResult?) {
+    func setData(data: AllTimeResult?, timeZoneId: String? = nil) {
         guard let data = data else {return}
         if let time1 = data.from_time, let toTime = data.to_time {
             // Slot times are in the session's time zone; show them in the user's own time
             let date = data.schedule_date ?? ""
-            let tz = data.currenttimezone
+            let tz = timeZoneId ?? data.currenttimezone
             let startDay = sessionDateTimeInLocal(date: date, time: time1, timeZoneId: tz, toFormat: "yyyy-MM-dd")
             // Add the day when the local time falls on a different day than the one picked
             let startFormat = (startDay != nil && startDay != String(date.prefix(10))) ? "d MMM, hh:mm a" : "hh:mm a"

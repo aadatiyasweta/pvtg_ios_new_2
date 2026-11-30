@@ -47,6 +47,11 @@ class EventsViewController: BaseViewController {
         super.viewDidLoad()
         vm.delegate = self
         self.setCollectionVw()
+        // Redraw booking times once a session location's time zone is known
+        NotificationCenter.default.addObserver(forName: .sessionTimeZoneResolved, object: nil, queue: .main) { [weak self] _ in
+            self?.colectionVw?.reloadData()
+            self?.TblVwHistory?.reloadData()
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {

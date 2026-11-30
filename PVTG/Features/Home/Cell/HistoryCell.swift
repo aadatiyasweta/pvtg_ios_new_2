@@ -78,8 +78,8 @@ class HistoryCell: UITableViewCell {
         }
         
         if let bookingDate = data.booking_date {
-            let strDate = yyMMMddDate(date: bookingDate)
-            self.lblDate.text = strDate
+            // booking_date is "yyyy-MM-dd HH:mm"; the old helper only read "yyyy-MM-dd" and fell back to today
+            self.lblDate.text = bookingDateInLocal(bookingDate, timeZoneId: sessionTimeZoneId(lat: data.lat, long: data.long, fallback: data.currenttimezone), toFormat: "dd MMM yyyy")
         }
         
         if let tkts = data.ticket {

@@ -7,6 +7,7 @@ import UIKit
 import Photos
 import AssetsLibrary
 import UserNotifications
+import CoreLocation
 import AVFoundation
 import SDWebImage
 import Reachability
@@ -1532,6 +1533,87 @@ func bookingStartInUTC(date: String, time: String, timeZone: TimeZone = .current
     return (utcDate, utcTime, iso.string(from: start))
 }
 
+/// Formats a booking's "yyyy-MM-dd HH:mm" in the session's own time zone, e.g. "dd MMM yyyy hh:mm a".
+/// Without a time zone it can't convert, so it shows the value as sent.
+func bookingDateInLocal(_ bookingDate: String, timeZoneId: String?, toFormat: String) -> String {
+    let time = bookingDate.count > 11 ? String(bookingDate.dropFirst(11)) : "00:00"
+    if let local = sessionDateTimeInLocal(date: bookingDate, time: time, timeZoneId: timeZoneId, toFormat: toFormat) {
+        return local
+    }
+    return bookingDate
+}
+
+//MARK: - SESSION TIME ZONE FROM LOCATION
+extension Notification.Name {
+    /// Posted when a session location's time zone has been found, so screens can redraw their times
+    static let sessionTimeZoneResolved = Notification.Name("sessionTimeZoneResolved")
+}
+
+/// Finds the time zone of a session from its map location (e.g. Medellín -> America/Bogota).
+/// Session times are the vendor's local times at that place, and the time zone the server
+/// sends with slots and bookings is often wrong (it's whatever the vendor's device had).
+/// Results are saved, so each place is looked up only once.
+final class SessionLocationTimeZone {
+    static let shared = SessionLocationTimeZone()
+    private let storageKey = "sessionLocationTimeZones"
+    private var cache: [String: String]
+    private var queue: [(key: String, location: CLLocation)] = []
+    private var pending = Set<String>()
+    private let geocoder = CLGeocoder()
+
+    private init() {
+        cache = UserDefaults.standard.dictionary(forKey: storageKey) as? [String: String] ?? [:]
+    }
+
+    /// ~1 km precision is plenty for a time zone
+    private func key(lat: Double, long: Double) -> String {
+        String(format: "%.2f,%.2f", lat, long)
+    }
+
+    /// The saved time zone for this place, or nil (and a lookup starts) if it isn't known yet
+    func identifier(lat: String?, long: String?) -> String? {
+        guard let lat = Double(lat ?? ""), let long = Double(long ?? ""),
+              lat != 0 || long != 0 else { return nil }
+        let k = key(lat: lat, long: long)
+        if let id = cache[k] { return id }
+        if !pending.contains(k) {
+            pending.insert(k)
+            queue.append((k, CLLocation(latitude: lat, longitude: long)))
+            lookUpNext()
+        }
+        return nil
+    }
+
+    // CLGeocoder handles one request at a time
+    private func lookUpNext() {
+        guard !geocoder.isGeocoding, !queue.isEmpty else { return }
+        let next = queue.removeFirst()
+        geocoder.reverseGeocodeLocation(next.location) { [weak self] placemarks, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.pending.remove(next.key)
+                if let id = placemarks?.first?.timeZone?.identifier {
+                    self.cache[next.key] = id
+                    UserDefaults.standard.set(self.cache, forKey: self.storageKey)
+                    NotificationCenter.default.post(name: .sessionTimeZoneResolved, object: nil)
+                }
+                self.lookUpNext()
+            }
+        }
+    }
+}
+
+extension TimeZone {
+    /// Same as sessionTimeZone(_:), usable where a method of that name hides the global function
+    static func fromSession(_ identifier: String?) -> TimeZone { sessionTimeZone(identifier) }
+}
+
+/// Time zone to read a session's times in: the session location's time zone,
+/// or the server's value until the location's time zone is known.
+func sessionTimeZoneId(lat: String?, long: String?, fallback: String?) -> String? {
+    return SessionLocationTimeZone.shared.identifier(lat: lat, long: long) ?? fallback
+}
+
 /// The time zone a session's times are in, from the server's value (e.g. "America/New_York").
 /// Falls back to the phone's time zone when the value is missing or unknown.
 func sessionTimeZone(_ identifier: String?) -> TimeZone {
@@ -1539,8 +1621,8 @@ func sessionTimeZone(_ identifier: String?) -> TimeZone {
     return TimeZone(identifier: identifier) ?? TimeZone(abbreviation: identifier) ?? .current
 }
 
-/// Shows a session date + time (set in the session's time zone) in the phone's time zone.
-/// Uses the date, so daylight saving is right and the day can move (e.g. 23:00 New York = next day in India).
+/// Formats a session date + time for display in the session's own time zone (the vendor's local time),
+/// so a slot on 31 Dec shows as 31 Dec wherever the user's phone is.
 /// - Parameters:
 ///   - date: "yyyy-MM-dd" (anything after the date, like " 13:00", is ignored)
 ///   - time: "HH:mm" (extra seconds are ignored)
@@ -1554,8 +1636,10 @@ func sessionDateTimeInLocal(date: String, time: String, timeZoneId: String?, toF
     input.dateFormat = "yyyy-MM-dd HH:mm"
     guard let moment = input.date(from: "\(date.prefix(10)) \(time.prefix(5))") else { return nil }
 
+    // Shown as the session's own local time (the day and time the vendor set, e.g. 31 Dec 4:00 PM in Medellín),
+    // not moved to the phone's time zone, so the booked day never shifts to another date
     let output = DateFormatter()
-    output.timeZone = .current
+    output.timeZone = input.timeZone
     output.dateFormat = toFormat
     return output.string(from: moment)
 }

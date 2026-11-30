@@ -37,6 +37,8 @@ struct EventsResult : Codable {
     let created_by : String?
     let chat_user_image : String?
     let created_name : String?
+    /// Time zone booking_date is in (the phone's time zone when it was booked)
+    let currenttimezone : String?
 	enum CodingKeys: String, CodingKey {
 		case booking_id = "booking_id"
 		case booking_date = "booking_date"
@@ -62,6 +64,7 @@ struct EventsResult : Codable {
         case created_by = "created_by"
         case chat_user_image = "chat_user_image"
         case created_name = "created_name"
+        case currenttimezone = "currenttimezone"
 	}
 
 	init(from decoder: Decoder) throws {
@@ -90,6 +93,7 @@ struct EventsResult : Codable {
         created_by = try values.decodeIfPresent(String.self, forKey: .created_by)
         chat_user_image = try values.decodeIfPresent(String.self, forKey: .chat_user_image)
         created_name = try values.decodeIfPresent(String.self, forKey: .created_name)
+        currenttimezone = try values.decodeIfPresent(String.self, forKey: .currenttimezone)
 	}
 
 }
