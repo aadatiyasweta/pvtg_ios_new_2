@@ -13,6 +13,7 @@ class TabBarControllerViewController: UITabBarController {
     //MARK: - LifeCycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        delegate = self
         setupTabBarAppearance()
     }
     
@@ -55,4 +56,17 @@ class TabBarControllerViewController: UITabBarController {
             return image!
         }
 
+}
+
+//MARK: - TAB SELECTION
+extension TabBarControllerViewController: UITabBarControllerDelegate {
+    // Coming back to the Events tab from another tab shows the events list, not a chat or detail screen left open there
+    func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        if viewController !== selectedViewController,
+           let nav = viewController as? UINavigationController,
+           nav.viewControllers.first is EventsViewController {
+            nav.popToRootViewController(animated: false)
+        }
+        return true
+    }
 }
