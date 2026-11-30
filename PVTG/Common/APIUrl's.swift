@@ -237,7 +237,7 @@ func session_time_detail()-> String {
 }
 ///
 func reviewUser()-> String {
-    var  url = "\(server)reviewUser?anguage=\(SaveToDefaults().getAppLang() ?? "en")"
+    var  url = "\(server)reviewUser?language=\(SaveToDefaults().getAppLang() ?? "en")"
     url = url.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
     print("reviewUser",url)
     return url

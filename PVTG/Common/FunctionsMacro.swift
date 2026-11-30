@@ -6,7 +6,6 @@ import UIKit
 
 import Photos
 import AssetsLibrary
-import HealthKit
 import UserNotifications
 import AVFoundation
 import SDWebImage
@@ -50,7 +49,6 @@ let borderWidth : CGFloat = 1.0
 let borderColor  : UIColor =  #colorLiteral(red: 0.06274509804, green: 0.5411764706, blue: 0.6941176471, alpha: 1)
 let cornerRadius : CGFloat = 4.0
 let date = NSDate()
-var isAuthrized:HKAuthorizationStatus!
 let dateFormatter = DateFormatter()
 
 enum PackType : String{
