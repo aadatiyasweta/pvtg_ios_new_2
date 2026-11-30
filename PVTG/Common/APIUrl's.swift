@@ -336,6 +336,12 @@ func makePaymentUsingStripe()-> String{
     return url
 }
 
+let lateCancellationFeePercent: Double = 15 // kept when a booking is cancelled less than 2 hours before it starts
+
+func stripeChargeUrl(chargeID: String)-> String{
+    return "https://api.stripe.com/v1/charges/\(chargeID)"
+}
+
 func refundPaymentUsingStripe()-> String{
     var  url = stripeRefundAPI
     url = url.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!

@@ -222,7 +222,12 @@ class SessionDetailViewModel: BaseVm {
                 debugPrint(json)
                 if json["statusCode"] == 200 {
                     self.cancelResultClosure(true)
-                    self.stripeRefundAPI(chargeID: chargeid)
+                    // Late cancellation (less than 2 hours before the session) keeps the 15% late fee
+                    if isFromPartial {
+                        self.stripePartialRefundAPI(chargeID: chargeid, lateFeePercent: lateCancellationFeePercent)
+                    } else {
+                        self.stripeRefundAPI(chargeID: chargeid)
+                    }
                     //showAlert(strTitle: "Session cancelled successfully.")
                     
                 }
@@ -238,17 +243,48 @@ class SessionDetailViewModel: BaseVm {
     }
     
     //MARK: - STRIPE REFUND API
-    func stripeRefundAPI(chargeID:String) {
-        self.show()
+    private var stripeRefundHeaders: [String: String] {
 #if DEBUG
-        let refundSecretKey = stripeSecretKey
+        let refundSecretKey = stripeSecretKey // development
 #else
-        let refundSecretKey = stripeLiveSecretKey
+        let refundSecretKey = stripeLiveSecretKey // live
 #endif
-        let  headers = [
-            "Authorization": "Bearer \(refundSecretKey)", //"stripeSecretKey" --  this is for development
-        ] // "stripeLiveSecretKey" --  this is for live
-        let param : [String:Any] = ["charge" : chargeID]
+        return ["Authorization": "Bearer \(refundSecretKey)"]
+    }
+
+    // Refunds the charge minus the late fee.
+    // Reads the real charged amount from Stripe (in the currency's smallest unit), so points,
+    // discounts and currency decimals are already included and the fee is exactly 15% of what was paid.
+    func stripePartialRefundAPI(chargeID: String, lateFeePercent: Double) {
+        self.show()
+        api_manager.GETApi(stripeChargeUrl(chargeID: chargeID), param: nil, header: stripeRefundHeaders) { (response, err, code) in
+            guard let json = response, let charged = json["amount"].int else {
+                self.dismiss()
+                showAlert(strTitle: somethingWentWrongMessage)
+                return
+            }
+            let alreadyRefunded = json["amount_refunded"].int ?? 0
+            // Round the refund down so the fee kept is never less than 15%
+            let refundAmount = min(Int((Double(charged) * (100 - lateFeePercent) / 100).rounded(.down)), charged - alreadyRefunded)
+            guard refundAmount > 0 else {
+                self.dismiss()
+                self.cancellSuccesClosure()
+                self.delegate?.refundAPiResponse()
+                NotificationCenter.default.post(name: .notificationsChanged, object: nil)
+                return
+            }
+            self.stripeRefundAPI(chargeID: chargeID, amount: refundAmount)
+        }
+    }
+
+    // amount: in the currency's smallest unit; nil refunds the full charge
+    func stripeRefundAPI(chargeID:String, amount: Int? = nil) {
+        self.show()
+        let headers = stripeRefundHeaders
+        var param : [String:Any] = ["charge" : chargeID]
+        if let amount = amount {
+            param["amount"] = amount
+        }
         api_manager.POSTApi(refundPaymentUsingStripe(), param: param, header: headers) { (response, err, code) in
             self.dismiss()
             if let json = response{
