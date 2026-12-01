@@ -274,7 +274,7 @@ class AKBaseVC: UIViewController {
         
         UIView.animate(withDuration: 0.25) {
             toastView?.alpha = 1
-        } completion: { _ in
+        } completion: { [weak self] _ in
             UIView.animate(withDuration: 0.25, delay: TimeInterval(forSeconds), options: []) {
                 toastView?.alpha = 0
             } completion: { [weak self] _ in

@@ -85,7 +85,7 @@ extension UITextField {
 
 var bundleKey: UInt8 = 0
 
-class AnyLanguageBundle: Bundle {
+class AnyLanguageBundle: Bundle, @unchecked Sendable {
     
     override func localizedString(forKey key: String,
                                   value: String?,

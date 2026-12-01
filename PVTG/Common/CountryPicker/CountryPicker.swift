@@ -6,7 +6,7 @@
 //  Copyright © 2020 Techugo. All rights reserved.
 //
 
-protocol SelectCountryProtocol:class {
+protocol SelectCountryProtocol: AnyObject {
     func getAddressValues(code : String)
 }
 import UIKit

@@ -392,7 +392,10 @@ class SessionDetailVC: BaseViewController, GMSMapViewDelegate {
             let location = CLLocationCoordinate2D(latitude: lat ?? 0.0, longitude: long ?? 0.0)
             let camera = GMSCameraPosition.camera(withLatitude: lat ?? 0.0, longitude: long ?? 0.0, zoom: 15, bearing: 0,
                                                   viewingAngle: 40)
-            mapView = GMSMapView.map(withFrame: self.vwmap.bounds, camera: camera)
+            let mapOptions = GMSMapViewOptions()
+            mapOptions.frame = self.vwmap.bounds
+            mapOptions.camera = camera
+            mapView = GMSMapView(options: mapOptions)
             self.vwmap.addSubview(mapView ?? GMSMapView())
             mapView?.delegate = self
             mapView?.isUserInteractionEnabled = false
@@ -585,10 +588,10 @@ class SessionDetailVC: BaseViewController, GMSMapViewDelegate {
         let popup = ContactUsView.initWith(frame: UIScreen.main.bounds)
         self.view.addSubview(popup ?? UIView())
         popup?.session_id = self.sessionId
-        popup?.contactusCallBack = { [weak self] in
+        popup?.contactusCallBack = {
             popup?.removeFromSuperview()
         }
-        popup?.contactusCancelCallBack = { [weak self] in
+        popup?.contactusCancelCallBack = {
             popup?.removeFromSuperview()
         }
     }

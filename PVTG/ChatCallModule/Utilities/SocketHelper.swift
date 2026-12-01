@@ -224,7 +224,7 @@ class SocketHelper: NSObject {
     
     func receiveMessage() {
         guard let socket = manager?.defaultSocket else {return}
-        let uuid = socket.on(SocketEvent.sendUserMessage.rawValue) { [weak self] results, _ in
+        socket.on(SocketEvent.sendUserMessage.rawValue) { [weak self] results, _ in
           
             guard results.count > 0,
                   let dict = results[0] as? [String: Any],

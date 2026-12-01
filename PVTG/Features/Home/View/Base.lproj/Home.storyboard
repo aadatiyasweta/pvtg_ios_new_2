@@ -1110,6 +1110,9 @@ spinning the wheel &lt;-  -&gt; </string>
                                                         <exclude reference="wKx-Fk-BYS"/>
                                                         <exclude reference="0QP-0k-xGF"/>
                                                     </mask>
+                                                    <mask key="constraints">
+                                                        <exclude reference="8Xy-1N-Goe"/>
+                                                    </mask>
                                                 </variation>
                                             </view>
                                         </subviews>

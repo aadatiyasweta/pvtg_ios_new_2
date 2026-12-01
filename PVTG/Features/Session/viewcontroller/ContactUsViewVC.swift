@@ -93,7 +93,6 @@ extension ContactUsViewVC : UITextFieldDelegate,UITextViewDelegate {
         }
         
         let newLength = currentCharacterCount + string.count - range.length
-        let newText = (textField.text! as NSString).replacingCharacters(in: range, with: string)
         if textField == self.nameTxtField {
             var crecter = true
             let length = maxLenghtOfTextField(text: nameTxtField, value: 30, range: range, string: string)

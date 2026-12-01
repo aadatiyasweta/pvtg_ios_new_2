@@ -79,6 +79,12 @@
                             <mask key="subviews">
                                 <exclude reference="DMu-8K-ZaO"/>
                             </mask>
+                            <mask key="constraints">
+                                <exclude reference="9Kc-1H-bH0"/>
+                                <exclude reference="McJ-SR-fvR"/>
+                                <exclude reference="UVf-iu-j6A"/>
+                                <exclude reference="gOF-Mb-gQM"/>
+                            </mask>
                         </variation>
                     </view>
                 </viewController>

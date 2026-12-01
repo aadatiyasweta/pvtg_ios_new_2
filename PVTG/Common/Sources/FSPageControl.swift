@@ -302,9 +302,10 @@ open class FSPageControl: UIControl {
     
 }
 
-extension UIControl.State: Hashable {
-    public var hashValue: Int {
-        return Int((6777*self.rawValue+3777)%UInt(UInt16.max))
+// Used as a dictionary key for per-state colors and images; UIKit doesn't make it Hashable itself
+extension UIControl.State: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(rawValue)
     }
 }
 

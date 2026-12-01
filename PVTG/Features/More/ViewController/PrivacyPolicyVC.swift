@@ -203,8 +203,8 @@ class PrivacyPolicyVC: BaseViewController,WKNavigationDelegate ,UIWebViewDelegat
            } else {
                decisionHandler(.allow)
            }
-        print(navigationAction.request.url)
-        print(navigationAction.request.url?.scheme)
+        print(navigationAction.request.url?.absoluteString ?? "")
+        print(navigationAction.request.url?.scheme ?? "")
        }
     func openWhatsApp(phoneNumber: String) {
         // Ensure phone number is formatted correctly

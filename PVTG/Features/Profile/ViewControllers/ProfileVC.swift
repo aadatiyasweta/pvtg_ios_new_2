@@ -22,7 +22,7 @@ class ProfileVC: BaseViewController {
     @IBOutlet weak var lblMobNo: UILabel!
     @IBOutlet weak var lblEmailAdd: UILabel!
     
-    var spinnerr = UIActivityIndicatorView(style: .gray)
+    var spinnerr = UIActivityIndicatorView(style: .medium)
     
     @IBOutlet weak var colectionVwinterest: UICollectionView!{
         didSet {

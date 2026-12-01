@@ -36,7 +36,7 @@ class AppDelegate:UIResponder,UIApplicationDelegate,UNUserNotificationCenterDele
         Messaging.messaging().delegate = self
         // Override point for customization after application launch.
         IQKeyboardManager.shared().isEnabled = true
-        if let apiKey = getAPIKeyFromPlist() {
+if let apiKey = getAPIKeyFromPlist() {  
             GMSServices.provideAPIKey(apiKey)
             GMSPlacesClient.provideAPIKey(apiKey)
         }
@@ -151,7 +151,7 @@ class AppDelegate:UIResponder,UIApplicationDelegate,UNUserNotificationCenterDele
      
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         let userInfo = response.notification.request.content.userInfo as? [String : AnyObject]
-        print(userInfo)
+        print(userInfo ?? [:])
         if userInfo?["gcm.notification.type"] as? String == "reminder" || userInfo?["gcm.notification.type"] as? String == "booking"{
             if let session_id = userInfo?["gcm.notification.session_id"] as? String, let session_name = userInfo?["gcm.notification.session_name"] as? String, let notificationString = userInfo?["gcm.notification.data"] as? String {
                 let notificationData = convertToDictionary(text: notificationString)
@@ -168,7 +168,7 @@ class AppDelegate:UIResponder,UIApplicationDelegate,UNUserNotificationCenterDele
                 }
                 }
         }
-        else if let userInfo = userInfo as? [String: Any],
+        else if let userInfo = userInfo,
              let type = userInfo["type"] as? String {
               print("Type: \(type)")
             if(type == "Session Reminder" || type == "reminder"){
@@ -188,8 +188,8 @@ class AppDelegate:UIResponder,UIApplicationDelegate,UNUserNotificationCenterDele
                 }
             }else if(type == "booking"){
                 
-                if let session_id = userInfo["session_id"] as? String, let session_name = userInfo["session_name"] as? String {
-                    if let bookingId = userInfo["booking_id"] as? String, let bodyMessage = userInfo["body"] as? String {
+                if let session_id = userInfo["session_id"] as? String, userInfo["session_name"] is String {
+                    if let bookingId = userInfo["booking_id"] as? String, userInfo["body"] is String {
 
                         let vc = SessionDetailVC.instance()
                                                 vc.sessionId = "\(session_id)"

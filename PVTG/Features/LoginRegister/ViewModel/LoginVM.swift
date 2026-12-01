@@ -124,7 +124,6 @@ class LoginVM: BaseVm {
     
     //MARK: - OTP API
     func otpCheckApi(email: String, otp: String) {
-        let prams : [String : Any] = ["email": email, "otp": otp,"language" : SaveToDefaults().getAppLang() ?? "en"]
            self.show()
         api_manager.GETApi(otpCheckUrl(email: email, otp: otp), param: nil, header: header()) { (response, err, code) in
                self.dismiss()

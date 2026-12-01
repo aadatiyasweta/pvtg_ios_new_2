@@ -1560,6 +1560,10 @@
                             <mask key="subviews">
                                 <exclude reference="lQ9-Gn-rOb"/>
                             </mask>
+                            <mask key="constraints">
+                                <exclude reference="ZCH-hQ-keD"/>
+                                <exclude reference="ttK-ED-4G1"/>
+                            </mask>
                         </variation>
                     </view>
                     <size key="freeformSize" width="320" height="1555"/>

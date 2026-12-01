@@ -364,6 +364,10 @@
                                     <mask key="subviews">
                                         <exclude reference="7k6-st-Xew"/>
                                     </mask>
+                                    <mask key="constraints">
+                                        <exclude reference="Psh-6z-p9d"/>
+                                        <exclude reference="ZUG-LR-5Nf"/>
+                                    </mask>
                                 </variation>
                             </view>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" bounces="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" bouncesZoom="NO" keyboardDismissMode="interactive" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="sMa-3n-nQI">
@@ -1573,6 +1577,11 @@ Erocitica medication time ?</string>
                             <mask key="subviews">
                                 <exclude reference="HHh-jS-QXJ"/>
                             </mask>
+                            <mask key="constraints">
+                                <exclude reference="MKn-hu-3eR"/>
+                                <exclude reference="vJe-qT-rEw"/>
+                                <exclude reference="vlN-DJ-Mqp"/>
+                            </mask>
                         </variation>
                     </view>
                     <navigationItem key="navigationItem" id="MV9-lf-yWH"/>
@@ -1848,23 +1857,6 @@ Erocitica medication time ?</string>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="SWS-wo-VdQ" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="3836.2318840579715" y="28.794642857142854"/>
-        </scene>
-        <!--Navigation Controller-->
-        <scene sceneID="vVP-xO-oHQ">
-            <objects>
-                <navigationController automaticallyAdjustsScrollViewInsets="NO" navigationBarHidden="YES" id="LZs-dX-zfA" sceneMemberID="viewController">
-                    <toolbarItems/>
-                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="U21-df-7nc">
-                        <autoresizingMask key="autoresizingMask"/>
-                    </navigationBar>
-                    <nil name="viewControllers"/>
-                    <connections>
-                        <segue destination="x8t-0O-5wj" kind="relationship" relationship="rootViewController" id="cVs-YJ-33p"/>
-                    </connections>
-                </navigationController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="LNC-gq-voU" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1624.6376811594205" y="28.794642857142854"/>
         </scene>
     </scenes>
     <resources>

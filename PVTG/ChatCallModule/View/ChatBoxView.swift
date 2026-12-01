@@ -630,7 +630,7 @@ extension ChatBoxView : UITableViewDelegate,UITableViewDataSource{
     
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if scrollView == tableView{
-            if let visibleRows = self.tableView.indexPathsForVisibleRows! as? [IndexPath]{
+            if let visibleRows = self.tableView.indexPathsForVisibleRows {
                 if visibleRows.count > 0{
                     if visibleRows[0].row == 0 {
                         scrollTbl = false

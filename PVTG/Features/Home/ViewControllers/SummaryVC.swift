@@ -150,7 +150,10 @@ class SummaryVC: BaseViewController, GMSMapViewDelegate {
             let location = CLLocationCoordinate2D(latitude: lat ?? 0.0 , longitude: long ?? 0.0 )
             let camera = GMSCameraPosition.camera(withLatitude: lat ?? 0.0 , longitude: long ?? 0.0 , zoom: 15, bearing: 0,
                                                   viewingAngle: 40)
-            mapView = GMSMapView.map(withFrame: self.vwmap.bounds, camera: camera)
+            let mapOptions = GMSMapViewOptions()
+            mapOptions.frame = self.vwmap.bounds
+            mapOptions.camera = camera
+            mapView = GMSMapView(options: mapOptions)
             self.vwmap.addSubview(mapView ?? GMSMapView())
             mapView?.delegate = self
             mapView?.isUserInteractionEnabled = true
@@ -405,17 +408,9 @@ extension SummaryVC {
     func setDta() {
         if let name = self.bookingDetails?.name_of_listing, let rating = self.bookingDetails?.rating, let place = self.bookingDetails?.city, let dist = self.bookingDetails?.distance, let price = self.customModel?.paid_amount{
             let pt = Int(self.ticketModel?.total_point ?? "0")
-            var url = ""
-            for val in self.bookingDetails?.images ?? []{
-                if val.is_cover ?? "" == "1"{
-                    url = val.session_image ?? ""
-                    break
-                }
-            }
             self.lblCategry.text = self.bookingDetails?.category_name ?? ""
 //            loadImage(url, self.imgSession, activity: nil, defaultImage: nil)
-            var stringCapitalized = name.uppercased
-            self.lblSessionNmae.text = stringCapitalized()
+            self.lblSessionNmae.text = name.uppercased()
             self.vwRating.rating = Double(rating)!
             self.lblRate.text = rating
             let value = Double(dist) ?? 0.0
@@ -423,12 +418,6 @@ extension SummaryVC {
             let str = place + " " + R.string.localizable.kmaway(doubleStr)
             self.lblPlacewithDistance.text = str
             self.toatalTickets.text = self.totalTkt
-            var flaotPrice : CGFloat = 0.0
-            if let n = NumberFormatter().number(from: price) {
-                flaotPrice = CGFloat(truncating: n)
-                
-            }
-            
             if let tkt = Int(self.totalTkt){
                 var priceString = ""
                 var myDouble  = Double(price) ?? 0.0
@@ -576,7 +565,7 @@ extension SummaryVC : GetBookingResponse,getOnboardingResponse{
                 self.secondPointDiscount = Int(first) ?? 0
             }
         }
-        let pt = Int(self.ticketModel?.total_point ?? "0")
+//        let pt = Int(self.ticketModel?.total_point ?? "0")
 //        if pt ?? 0 < firstPoints{
 //           self.usePvtBtn.isUserInteractionEnabled = false
 //        }else{

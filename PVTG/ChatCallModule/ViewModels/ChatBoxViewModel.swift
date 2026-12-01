@@ -75,7 +75,7 @@ extension ChatBoxViewModel {
     private func setupObservers() {
         guard let view = self.view else {return}
         self.playAudioObserver = NotificationCenter.default.addObserver(forName: NSNotification.Name("play_audio"), object: nil, queue: .main, using: { noti in
-            guard let message = noti.object as? MessageModel else {return}
+            guard noti.object is MessageModel else {return}
             view.navigate(toView: RecordAudioPopupView.self, style: .present)
             //            {vc in
             //                vc.message = message
@@ -121,9 +121,9 @@ extension ChatBoxViewModel {
     
     func callDeleteChatAPI(chat_id:String)
     {
-        let requestDict1: [String: String] = [
-            "chat_id": chat_id
-        ]
+//        let requestDict1: [String: String] = [
+//            "chat_id": chat_id
+//        ]
         
 //        let rqst = Services.requestToDeletChat(dict: requestDict1)
 //        ServiceMaster.sharedInstance.getResponseInModelData(for: UserObjectMaster.self, rqst: rqst, withResponse: { [weak self] (response) in

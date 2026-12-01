@@ -1857,7 +1857,7 @@ extension UIView {
 extension String {
     func underline() ->NSAttributedString{
         let underlineAttribute = [NSAttributedString.Key.underlineStyle: NSUnderlineStyle.single.rawValue]
-        var underlineAttributedString = NSMutableAttributedString(string: self, attributes: underlineAttribute)
+        let underlineAttributedString = NSMutableAttributedString(string: self, attributes: underlineAttribute)
         underlineAttributedString.addAttribute(NSAttributedString.Key.foregroundColor, value: themeColor, range: NSMakeRange(0, underlineAttributedString.length))
         return  underlineAttributedString
     }
@@ -1993,11 +1993,6 @@ extension UITapGestureRecognizer {
     
 }
 extension Range where Bound == String.Index {
-    var nsRange:NSRange {
-        return NSRange(location: self.lowerBound.encodedOffset,
-                       length: self.upperBound.encodedOffset -
-                        self.lowerBound.encodedOffset)
-    }
 }
 
 func isNtworkReachable() -> Bool {
@@ -2175,10 +2170,9 @@ extension UIColor
         assert(hex[hex.startIndex] == "#", "Expected hex string of format #RRGGBB")
         
         let scanner = Scanner(string: hex)
-        scanner.scanLocation = 1 // skip #
+        scanner.currentIndex = hex.index(after: hex.startIndex) // skip #
         
-        var rgb: UInt32 = 0
-        scanner.scanHexInt32(&rgb)
+        let rgb = scanner.scanUInt64(representation: .hexadecimal) ?? 0
         
         return UIColor(
             red: CGFloat((rgb & 0xFF0000) >> 16)/255.0,

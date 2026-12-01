@@ -208,15 +208,11 @@ extension SearchLocationVC: CallBackForLocationList {
 
 extension SearchLocationVC: GMSAutocompleteTableDataSourceDelegate {
     func didUpdateAutocompletePredictions(for tableDataSource: GMSAutocompleteTableDataSource) {
-        // Turn the network activity indicator off.
-        UIApplication.shared.isNetworkActivityIndicatorVisible = false
         // Reload table data.
         tableView?.reloadData()
     }
     
     func didRequestAutocompletePredictions(for tableDataSource: GMSAutocompleteTableDataSource) {
-        // Turn the network activity indicator on.
-        UIApplication.shared.isNetworkActivityIndicatorVisible = true
         // Reload table data.
         tableView?.reloadData()
     }
@@ -224,7 +220,7 @@ extension SearchLocationVC: GMSAutocompleteTableDataSourceDelegate {
     func tableDataSource(_ tableDataSource: GMSAutocompleteTableDataSource, didAutocompleteWith place: GMSPlace) {
         var city = ""
         for val in place.addressComponents ?? []{
-            if val.type == "locality"{
+            if val.types.contains("locality"){
                 city = val.name
             }
         }
@@ -234,7 +230,7 @@ extension SearchLocationVC: GMSAutocompleteTableDataSourceDelegate {
         print("Place attributions: \(String(describing: place.attributions))")
         guard let address = place.formattedAddress else {return}
         self.txfSearch.text = address
-        for i in arr {
+        for _ in arr {
             if arr.contains(self.txfSearch.text ?? "") == false {
                 arr.append(self.txfSearch.text ?? "")
             }

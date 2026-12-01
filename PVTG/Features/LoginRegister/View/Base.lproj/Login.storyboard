@@ -336,6 +336,10 @@
                                             <mask key="subviews">
                                                 <exclude reference="Xem-gh-pc8"/>
                                             </mask>
+                                            <mask key="constraints">
+                                                <exclude reference="W9q-AE-OdB"/>
+                                                <exclude reference="zrj-8G-bRE"/>
+                                            </mask>
                                         </variation>
                                     </view>
                                 </subviews>

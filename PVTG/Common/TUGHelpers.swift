@@ -444,7 +444,7 @@ class TUGHelpers: NSObject {
     func getDeviceSize()->(width:Int,height:Int){
         screenSize.width = Int(UIScreen.main.bounds.width)
         screenSize.height = Int(UIScreen.main.bounds.height)
-        return screenSize
+        return (width: screenSize.width, height: screenSize.height)
     }
     func convertStringInToCgfloat(price:String)->CGFloat{
         if let numberPrice = NumberFormatter().number(from: price) {
@@ -597,7 +597,6 @@ class TUGHelpers: NSObject {
     }
     class func GetDeviceTimeZone() -> String{
         let currentDate = Date()
-        let CurrentTimeZone = NSTimeZone(abbreviation: "GMT")
         let SystemTimeZone = NSTimeZone.system as NSTimeZone
         let SystemGMTOffset: Int = SystemTimeZone.secondsFromGMT(for: currentDate)
         let timezone = String(SystemGMTOffset)
@@ -851,17 +850,19 @@ class TUGHelpers: NSObject {
         switch src.imageOrientation {
         case UIImage.Orientation.down, UIImage.Orientation.downMirrored:
             transform = transform.translatedBy(x: src.size.width, y: src.size.height)
-            transform = transform.rotated(by: CGFloat(M_PI))
+            transform = transform.rotated(by: .pi)
             break
         case UIImage.Orientation.left, UIImage.Orientation.leftMirrored:
             transform = transform.translatedBy(x: src.size.width, y: 0)
-            transform = transform.rotated(by: CGFloat(M_PI_2))
+            transform = transform.rotated(by: .pi / 2)
             break
         case UIImage.Orientation.right, UIImage.Orientation.rightMirrored:
             transform = transform.translatedBy(x: 0, y: src.size.height)
-            transform = transform.rotated(by: CGFloat(-M_PI_2))
+            transform = transform.rotated(by: -.pi / 2)
             break
         case UIImage.Orientation.up, UIImage.Orientation.upMirrored:
+            break
+        @unknown default:
             break
         }
         
@@ -875,6 +876,8 @@ class TUGHelpers: NSObject {
             transform = transform.translatedBy(x: src.size.height, y: 0)
             transform = transform.scaledBy(x: -1, y: 1)
         case UIImage.Orientation.up, UIImage.Orientation.down, UIImage.Orientation.left, UIImage.Orientation.right:
+            break
+        @unknown default:
             break
         }
         
@@ -962,7 +965,6 @@ class TUGHelpers: NSObject {
     }
     
     class func getUniqueFileName(fileUrl: URL) -> String {
-        let strExt: String = "." + (URL(fileURLWithPath: fileUrl.absoluteString).pathExtension)
         return ("\(Int(Date().timeIntervalSince1970))" + (".mp4"))
     }
     
@@ -975,10 +977,8 @@ class TUGHelpers: NSObject {
         case .wifi:
             print("Network available via WiFi.")
             return "wifi"
-        case .none:
+        default: // .unavailable (and the old deprecated .none)
             print("Network is not available.")
-            return "no Internet"
-        case .unavailable:
             return "no Internet"
         }
     }

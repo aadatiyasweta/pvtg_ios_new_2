@@ -229,7 +229,7 @@ extension NotificationVC: UITableViewDataSource, UITableViewDelegate {
         chargeIdSTr = self.arrNotificationresult[indexPath.row].charge_id ?? ""
         bookingDateSTr = self.arrNotificationresult[indexPath.row].booking_date ?? ""
         
-        var sessionType = self.arrNotificationresult[indexPath.row].type ?? ""
+        let sessionType = self.arrNotificationresult[indexPath.row].type ?? ""
         if(sessionType == "normal" || sessionType == "booking" || sessionType == "place" || sessionType == "welcome" || sessionType == "booking_reschedule" || sessionType == "refund"){
             print("No notification reminder")
         }else if(sessionType == "session_follow_up"){

@@ -221,7 +221,8 @@ extension RecordAudioPopupView {
         //        self.indicator.startAnimating()
       //  AppObject.startLoader(viewName: self.view)
         self.view.isUserInteractionEnabled = false
-        Task {
+        Task { [weak self] in
+            guard let self = self else { return }
             viewModel.callUploadChatMediaApi(media_type: "Audio", images: UIImage(), audio: data, video: URL(fileURLWithPath: ""), videoThum: UIImage())
             viewModel.successClosure = { [weak self] obj in
                 if self?.audioFlag == true {
