@@ -324,7 +324,7 @@ class SummaryVC: BaseViewController, GMSMapViewDelegate {
 //            self.btnUseNow.isUserInteractionEnabled = false
 //            self.discountpriceTxtfld.isUserInteractionEnabled = false
             self.discountViewHeightCons.constant = 30
-            let val = (self.ticketModel?.total_point)!
+            let val = self.availablePoints
             self.btnAvlblPoints.setTitle("\(val)", for: .normal)
             self.setOriginalPriceWithOutDiscount()
         }
@@ -411,7 +411,7 @@ extension SummaryVC {
             self.lblCategry.text = self.bookingDetails?.category_name ?? ""
 //            loadImage(url, self.imgSession, activity: nil, defaultImage: nil)
             self.lblSessionNmae.text = name.uppercased()
-            self.vwRating.rating = Double(rating)!
+            self.vwRating.rating = Double(rating) ?? 0
             self.lblRate.text = rating
             let value = Double(dist) ?? 0.0
             let doubleStr = String(format: "%.2f", value)
@@ -458,12 +458,10 @@ extension SummaryVC {
                 print(error!.localizedDescription)
             } else {
                 do {
-                    if let json : [String:Any] = try JSONSerialization.jsonObject(with: data!, options: .allowFragments) as? [String: Any] {
-                        let preRoutes = json["routes"] as! NSArray
-                        if preRoutes.count > 0{
-                            let routes = preRoutes[0] as! NSDictionary
-                            let routeOverviewPolyline:NSDictionary = routes.value(forKey: "overview_polyline") as! NSDictionary
-                            let polyString = routeOverviewPolyline.object(forKey: "points") as! String
+                    if let json : [String:Any] = try JSONSerialization.jsonObject(with: data ?? Data(), options: .allowFragments) as? [String: Any] {
+                        if let routes = json["routes"] as? [[String: Any]],
+                           let overview = routes.first?["overview_polyline"] as? [String: Any],
+                           let polyString = overview["points"] as? String {
                             
                             DispatchQueue.main.async(execute: {
                                 let path = GMSPath(fromEncodedPath: polyString)
@@ -551,7 +549,7 @@ extension SummaryVC : GetBookingResponse,getOnboardingResponse{
             self.secondPoins = Int(self.onboardingVm.model?.rewards?[1].points ?? "0") ?? 0
             let str = self.onboardingVm.model?.rewards?[0].discount ?? "0"
             if str.contains("%"){
-                let first = str.split(separator: "%")[0].description
+                let first = str.split(separator: "%").first?.description ?? ""
                 self.firstPointDiscount = Int(first) ?? 0
             }
             for i in 0..<(self.onboardingVm.model?.rewards?.count ?? 0){
@@ -561,7 +559,7 @@ extension SummaryVC : GetBookingResponse,getOnboardingResponse{
             self.discountValuePicker.reloadAllComponents()
             let str1 = self.onboardingVm.model?.rewards?[1].discount ?? "0"
             if str1.contains("%"){
-                let first = str1.split(separator: "%")[0].description
+                let first = str1.split(separator: "%").first?.description ?? ""
                 self.secondPointDiscount = Int(first) ?? 0
             }
         }

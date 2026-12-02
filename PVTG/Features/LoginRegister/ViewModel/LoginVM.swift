@@ -77,7 +77,7 @@ class LoginVM: BaseVm {
                 if json["statusCode"] == 200 {
                     let data = try? json["result"].rawData()
                     let jsonDecoder = JSONDecoder()
-                    let responseModel = try? jsonDecoder.decode(LoginResult.self, from: data!)
+                    let responseModel = try? jsonDecoder.decode(LoginResult.self, from: data ?? Data())
                     self.model = responseModel
                     self.setDataInLocal()
                     SaveToDefaults().setEmail(value: self.model?.email)

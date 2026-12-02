@@ -523,12 +523,10 @@ extension HomeViewController: GetHomeData {
         }
         self.selectedCurrency = self.homevm.model?.selected_currency ?? "COP"
         
-        for i in 0..<(self.homevm.model?.all_result?.count ?? 0){
-            homeResultData.append((self.homevm.model?.all_result?[i])!)
-        }
+        homeResultData.append(contentsOf: self.homevm.model?.all_result ?? [])
         
-        if(self.homevm.model?.followUp?.follow_up_id != "0" && self.homevm.model?.followUp?.follow_up_id != "" && self.homevm.model?.followUp?.follow_up_id != nil){
-            homeResultData.append((self.homevm.model?.followUp)!)
+        if let followUp = self.homevm.model?.followUp, let followUpId = followUp.follow_up_id, followUpId != "0", followUpId != "" {
+            homeResultData.append(followUp)
         }
         if  self.homeResultData.count == 0 {
             self.lblNoSession.text = R.string.localizable.noSession()

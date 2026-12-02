@@ -26,7 +26,7 @@ class OnboardingVm : BaseVm {
                 if json["statusCode"] == 200 {
                     let jsonDecoder = JSONDecoder()
                     let data = try? json["result"].rawData()
-                    self.model = try? jsonDecoder.decode(OnboardingModel.self, from: data!)
+                    self.model = try? jsonDecoder.decode(OnboardingModel.self, from: data ?? Data())
                     self.delegate?.getOnboardingData()
                 }
                 else {

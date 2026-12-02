@@ -105,7 +105,7 @@ extension OnboardingVC : UICollectionViewDelegate,UICollectionViewDataSource,UIC
 //            cell.backgroundColor = #colorLiteral(red: 0.3817746043, green: 0.4064786732, blue: 0.8502063155, alpha: 1)
             cell.titleLbl.text = R.string.localizable.rewards()
             var str = [String]()
-            for val in 0..<(self.vm.model?.earn_reward!.count)!{
+            for val in 0..<(self.vm.model?.earn_reward?.count ?? 0){
                 str.append("\(val+1). \(self.vm.model?.earn_reward?[val].message ?? "")")
             }
             cell.descLbl.text = str.joined(separator: "\n\n")

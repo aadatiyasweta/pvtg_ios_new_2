@@ -66,7 +66,7 @@ class SessionCell: UITableViewCell {
             self.lblPlaceName.text = sessionName
         }
         if let rating = data.rating {
-            self.vwRating.rating = Double(rating)!
+            self.vwRating.rating = Double(rating) ?? 0
         }
         if let place = data.city, let distance = data.distance {
             let value = Double(distance) ?? 0.0
@@ -89,7 +89,7 @@ class SessionCell: UITableViewCell {
                self.lblPlaceName.text = sessionName
            }
            if let rating = data.rating {
-               self.vwRating.rating = Double(rating)!
+               self.vwRating.rating = Double(rating) ?? 0
            }
            if let place = data.city, let distance = data.distance {
                let value = Double(distance) ?? 0.0

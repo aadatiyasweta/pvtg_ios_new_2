@@ -101,7 +101,7 @@ extension ProfileVC: UICollectionViewDataSource, UICollectionViewDelegate, UICol
         if indexPath.row == 0 {
             cell.leadingConstraint.constant = 18
             cell.traillingconstarint.constant = 0
-        } else if indexPath.row == (self.vm.model?.selected_category!.count)! - 1{
+        } else if indexPath.row == (self.vm.model?.selected_category?.count ?? 0) - 1{
             cell.leadingConstraint.constant = 0
             cell.traillingconstarint.constant = 18
 
@@ -117,7 +117,7 @@ extension ProfileVC: UICollectionViewDataSource, UICollectionViewDelegate, UICol
         if indexPath.row == 0 {
              return CGSize(width: 144, height: 148)
         }
-        else if indexPath.row == (self.vm.model?.selected_category!.count)! - 1{
+        else if indexPath.row == (self.vm.model?.selected_category?.count ?? 0) - 1{
              return CGSize(width: 144, height: 148)
         }
         return CGSize(width: 126, height: 148)
