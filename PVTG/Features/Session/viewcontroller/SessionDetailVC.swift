@@ -788,7 +788,6 @@ extension SessionDetailVC: FSCalendarDataSource, FSCalendarDelegate, FSCalendarD
         guard let data = self.vm.model?.all_date else {return [.white]}
         debugPrint(data)
         debugPrint(strDate)
-        self.vwcalendar.deselect(self.dateToDeleselect)
             for allDate in data{
                 if allDate.schedule_date == strDate && allDate.session_type_id == self.selectedSessionID{
                     if allDate.is_avilable=="1"{
