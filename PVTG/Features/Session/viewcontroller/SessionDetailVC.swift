@@ -1732,8 +1732,8 @@ extension SessionDetailVC {
     
     //MARK: - Function To handle the current year montrh date in FsCalendar
     private func handlingHeaderInFSCalendar() {
-        let date = Date()
-        setHeaderMonth(date:date)
+        // Coming back to this screen keeps the calendar on its month, so the heading must match it
+        setHeaderMonth(date: self.vwcalendar.currentPage)
         customizationOfView()
         self.lblDayWithDate.text = convertIntoHourFormatted(inputDate: self.today)
     }
