@@ -56,12 +56,29 @@ class PrivacyPolicyVC: BaseViewController,WKNavigationDelegate ,UIWebViewDelegat
                let config = WKWebViewConfiguration()
                config.dataDetectorTypes = [.all]
 
+        // The website centers headings and table text, so start all text on the left here
+        let leftAlignScript = """
+        var style = document.createElement('style');
+        style.textContent = 'body, body * { text-align: left !important; } th, td { padding: 0 6px !important; }';
+        document.head.appendChild(style);
+        """
+        config.userContentController.addUserScript(WKUserScript(source: leftAlignScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+
                // 2. Initialize WebView with temporary zero frame
         self.webView = WKWebView(frame: .zero, configuration: config)
         self.webView.navigationDelegate = self
 
                // 3. Add WebView to subView
                self.subView.addSubview(webView)
+
+        // Constraints keep the page at its container's full height, even when the safe area changes later
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: subView.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: subView.bottomAnchor),
+            webView.leadingAnchor.constraint(equalTo: subView.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: subView.trailingAnchor)
+        ])
 
         self.loadPage()
         if isFromReschedule == true{
@@ -111,20 +128,6 @@ class PrivacyPolicyVC: BaseViewController,WKNavigationDelegate ,UIWebViewDelegat
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         setVSViewShadow(radius: 10, color: .black, view: self.btnBack, opacity: 0.12)
-    }
-    
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-//        webView.frame = CGRect.init(x: 0, y: 0, width: self.subView.frame.size.width, height: self.subView.frame.size.height - 20)
-//        // webView.backgroundColor = .clear
-//        self.subView.addSubview(webView)
-        webView.frame = CGRect(
-                   x: 0,
-                   y: 0,
-                   width: self.subView.frame.size.width,
-                   height: self.subView.frame.size.height - 20
-               )
-
     }
     
     override func viewWillDisappear(_ animated: Bool) {
